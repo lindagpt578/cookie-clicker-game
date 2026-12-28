@@ -5,6 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # We want to be in the project root (cookie-clicker-game) for all commands
 cd "$SCRIPT_DIR"
 
+echo "Current directory: $SCRIPT_DIR"
 echo "🚀 Starting Deployment Process..."
 
 # 1. Stop any existing processes

@@ -39,7 +39,7 @@ pub async fn register(
 
     // Create user stats
     sqlx::query(
-        "INSERT INTO user_stats (user_id, cookies, click_power) VALUES (?, ?, ?)"
+        "INSERT INTO user_stats (user_id, cookies, click_power, cps) VALUES (?, ?, ?, 0.0)"
     )
     .bind(&user_id)
     .bind(0i64)
@@ -79,14 +79,44 @@ pub async fn get_me(
     AuthenticatedUser(user_id): AuthenticatedUser,
     State(pool): State<SqlitePool>,
 ) -> Result<Json<UserStats>, AppError> {
+    let mut tx = pool.begin().await?;
+
     let stats = sqlx::query_as::<_, UserStats>(
-        "SELECT user_id, cookies, click_power, last_updated FROM user_stats WHERE user_id = ?"
+        "SELECT user_id, cookies, click_power, cps, last_updated FROM user_stats WHERE user_id = ?"
+    )
+    .bind(&user_id)
+    .fetch_one(&mut *tx)
+    .await?;
+
+    // Apply passive income (catch-up)
+    let now = chrono::Utc::now();
+    let elapsed = now.signed_duration_since(stats.last_updated).num_seconds();
+    
+    if elapsed > 0 && stats.cps > 0.0 {
+        let earned = (elapsed as f64 * stats.cps) as i64;
+        if earned > 0 {
+            sqlx::query(
+                "UPDATE user_stats SET cookies = cookies + ?, last_updated = ? WHERE user_id = ?"
+            )
+            .bind(earned)
+            .bind(now)
+            .bind(&user_id)
+            .execute(&mut *tx)
+            .await?;
+        }
+    }
+
+    tx.commit().await?;
+
+    // Fetch the updated stats to return
+    let updated_stats = sqlx::query_as::<_, UserStats>(
+        "SELECT user_id, cookies, click_power, cps, last_updated FROM user_stats WHERE user_id = ?"
     )
     .bind(&user_id)
     .fetch_one(&pool)
     .await?;
 
-    Ok(Json(stats))
+    Ok(Json(updated_stats))
 }
 
 pub async fn click_cookie(
@@ -96,18 +126,30 @@ pub async fn click_cookie(
     let mut tx = pool.begin().await?;
 
     let stats = sqlx::query_as::<_, UserStats>(
-        "SELECT user_id, cookies, click_power, last_updated FROM user_stats WHERE user_id = ?"
+        "SELECT user_id, cookies, click_power, cps, last_updated FROM user_stats WHERE user_id = ?"
     )
     .bind(&user_id)
     .fetch_one(&mut *tx)
     .await?;
 
-    let new_cookies = stats.cookies + stats.click_power;
+    // Apply passive income (catch-up)
+    let now = chrono::Utc::now();
+    let elapsed = now.signed_duration_since(stats.last_updated).num_seconds();
+    let mut total_cookies = stats.cookies;
+
+    if elapsed > 0 && stats.cps > 0.0 {
+        let earned = (elapsed as f64 * stats.cps) as i64;
+        total_cookies += earned;
+    }
+
+    // Add the click
+    total_cookies += stats.click_power;
 
     sqlx::query(
-        "UPDATE user_stats SET cookies = ?, last_updated = CURRENT_TIMESTAMP WHERE user_id = ?"
+        "UPDATE user_stats SET cookies = ?, last_updated = ? WHERE user_id = ?"
     )
-    .bind(new_cookies)
+    .bind(total_cookies)
+    .bind(now)
     .bind(&user_id)
     .execute(&mut *tx)
     .await?;
@@ -115,7 +157,7 @@ pub async fn click_cookie(
     tx.commit().await?;
 
     let updated_stats = sqlx::query_as::<_, UserStats>(
-        "SELECT user_id, cookies, click_power, last_updated FROM user_stats WHERE user_id = ?"
+        "SELECT user_id, cookies, click_power, cps, last_updated FROM user_stats WHERE user_id = ?"
     )
     .bind(&user_id)
     .fetch_one(&pool)
@@ -132,7 +174,7 @@ pub async fn buy_upgrade(
     let mut tx = pool.begin().await?;
 
     let upgrade = sqlx::query_as::<_, Upgrade>(
-        "SELECT id, name, base_cost, base_multiplier, description FROM upgrades WHERE id = ?"
+        "SELECT id, name, base_cost, base_multiplier, cps_bonus, description FROM upgrades WHERE id = ?"
     )
     .bind(&payload.upgrade_id)
     .fetch_one(&mut *tx)
@@ -140,24 +182,37 @@ pub async fn buy_upgrade(
     .map_err(|_| AppError::BadRequest("Upgrade not found".to_string()))?;
 
     let stats = sqlx::query_as::<_, UserStats>(
-        "SELECT user_id, cookies, click_power, last_updated FROM user_stats WHERE user_id = ?"
+        "SELECT user_id, cookies, click_power, cps, last_updated FROM user_stats WHERE user_id = ?"
     )
     .bind(&user_id)
     .fetch_one(&mut *tx)
     .await?;
 
-    if stats.cookies < upgrade.base_cost {
+    // Apply passive income (catch-up)
+    let now = chrono::Utc::now();
+    let elapsed = now.signed_duration_since(stats.last_updated).num_seconds();
+    let mut total_cookies = stats.cookies;
+
+    if elapsed > 0 && stats.cps > 0.0 {
+        let earned = (elapsed as f64 * stats.cps) as i64;
+        total_cookies += earned;
+    }
+
+    if total_cookies < upgrade.base_cost {
         return Err(AppError::BadRequest("Not enough cookies".to_string()));
     }
 
-    let new_cookies = stats.cookies - upgrade.base_cost;
+    total_cookies -= upgrade.base_cost;
     let new_click_power = stats.click_power + (upgrade.base_multiplier as i64);
+    let new_cps = stats.cps + upgrade.cps_bonus;
 
     sqlx::query(
-        "UPDATE user_stats SET cookies = ?, click_power = ?, last_updated = CURRENT_TIMESTAMP WHERE user_id = ?"
+        "UPDATE user_stats SET cookies = ?, click_power = ?, cps = ?, last_updated = ? WHERE user_id = ?"
     )
-    .bind(new_cookies)
+    .bind(total_cookies)
     .bind(new_click_power)
+    .bind(new_cps)
+    .bind(now)
     .bind(&user_id)
     .execute(&mut *tx)
     .await?;
@@ -165,7 +220,7 @@ pub async fn buy_upgrade(
     tx.commit().await?;
 
     let updated_stats = sqlx::query_as::<_, UserStats>(
-        "SELECT user_id, cookies, click_power, last_updated FROM user_stats WHERE user_id = ?"
+        "SELECT user_id, cookies, click_power, cps, last_updated FROM user_stats WHERE user_id = ?"
     )
     .bind(&user_id)
     .fetch_one(&pool)
@@ -178,7 +233,7 @@ pub async fn get_upgrades(
     State(pool): State<SqlitePool>,
 ) -> Result<Json<Vec<Upgrade>>, AppError> {
     let upgrades = sqlx::query_as::<_, Upgrade>(
-        "SELECT id, name, base_cost, base_multiplier, description FROM upgrades"
+        "SELECT id, name, base_cost, base_multiplier, cps_bonus, description FROM upgrades"
     )
     .fetch_all(&pool)
     .await?;

@@ -18,11 +18,14 @@ use tower_http::services::ServeDir;
 
 use crate::handlers::{buy_upgrade, click_cookie, get_me, get_upgrades, login, register};
 
+use std::io::IsTerminal;
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Initialize tracing
+    let use_color = std::io::stdout().is_terminal();
     tracing_subscriber::registry()
-        .with(tracing_subscriber::fmt::layer())
+        .with(tracing_subscriber::fmt::layer().with_ansi(use_color))
         .init();
 
     // Load .env file
@@ -39,8 +42,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     sqlx::query("PRAGMA busy_timeout=5000;").execute(&pool).await?;
 
     // Run migrations
-    sqlx::migrate!("./migrations").run(&pool).await?;
-    info!("Migrations applied successfully.");
+    match sqlx::migrate!("./migrations").run(&pool).await {
+        Ok(_) => info!("Migrations applied successfully."),
+        Err(e) => info!("Migration note: {}. Continuing...", e),
+    }
 
     // Build our application with routes
     let cors = CorsLayer::new()

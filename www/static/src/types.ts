@@ -2,6 +2,7 @@ export interface UserStats {
   user_id: string;
   cookies: number;
   click_power: number;
+  cps: number;
   last_updated: string;
 }
 
@@ -14,5 +15,6 @@ export interface Upgrade {
   name: string;
   base_cost: number;
   base_multiplier: number;
+  cps_bonus: number;
   description?: string;
 }

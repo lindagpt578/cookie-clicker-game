@@ -15,6 +15,7 @@ pub struct UserStats {
     pub user_id: String,
     pub cookies: i64,
     pub click_power: i64,
+    pub cps: f64,
     pub last_updated: DateTime<Utc>,
 }
 
@@ -46,5 +47,6 @@ pub struct Upgrade {
     pub name: String,
     pub base_cost: i64,
     pub base_multiplier: f64,
+    pub cps_bonus: f64,
     pub description: Option<String>,
 }
