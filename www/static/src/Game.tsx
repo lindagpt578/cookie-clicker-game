@@ -16,14 +16,14 @@ interface FloatingText {
 
 const UPGRADE_ICON_POSITIONS: Record<string, string> = {
   cursor: '0% 0%',
-  grandma: '33.33% 0%',
-  farm: '66.66% 0%',
-  factory: '0% 33.33%',
-  mine: '33.33% 33.33%',
-  bank: '66.66% 33.33%',
-  temple: '0% 66.66%',
-  wizard: '33.33% 66.66%',
-  galaxy: '66.66% 66.66%',
+  grandma: '50% 0%',
+  farm: '100% 0%',
+  factory: '0% 50%',
+  mine: '50% 50%',
+  bank: '100% 50%',
+  temple: '0% 100%',
+  wizard: '50% 100%',
+  galaxy: '100% 100%',
 };
 
 const Game: React.FC<GameProps> = ({ onLogout }) => {
@@ -104,7 +104,7 @@ const Game: React.FC<GameProps> = ({ onLogout }) => {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-900 text-white">
         <p className="text-xl animate-pulse">Loading your cookies...</p>
-      </div >
+      </div>
     );
   }
 
@@ -148,13 +148,13 @@ const Game: React.FC<GameProps> = ({ onLogout }) => {
             <div className="relative group cursor-pointer" onClick={handleCookieClick}>
               <div className="absolute -inset-4 bg-yellow-500/30 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition duration-700"></div>
               <div className="relative bg-gradient-to-br from-yellow-400 to-orange-600 p-1 rounded-full shadow-[0_0_50px_rgba(234,179,8,0.3)] transform active:scale-95 transition duration-75">
-                                <div className="bg-slate-900/80 rounded-full p-8 md:p-16 overflow-hidden">
+                <div className="bg-slate-900/80 rounded-full w-[160px] h-[160px] md:w-[280px] md:h-[280px] overflow-hidden shadow-inner">
                   <img 
                     src="/assets/cookie.png" 
                     alt="Cookie" 
-                    className="w-[140px] h-[140px] md:w-[240px] md:h-[240px] object-contain drop-shadow-[0_0_30px_rgba(250,204,21,0.5)] mix-blend-multiply"
+                    className="w-full h-full object-cover drop-shadow-[0_0_30px_rgba(250,204,21,0.5)]"
                   />
-                </div >
+                </div>
               </div>
             </div>
             
