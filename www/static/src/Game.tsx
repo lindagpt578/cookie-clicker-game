@@ -99,52 +99,70 @@ const Game: React.FC<GameProps> = ({ onLogout }) => {
   if (!stats) return null;
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-4 md:p-8 relative overflow-hidden">
-      <div className="max-w-4xl mx-auto relative z-10">
+    <div className="min-h-screen bg-slate-950 text-white p-4 md:p-8 relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950">
+      {/* Background Decorative Elements */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none opacity-30">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-yellow-500/20 blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-blue-500/20 blur-[120px]" />
+      </div>
+
+      <div className="max-w-6xl mx-auto relative z-10">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl font-extrabold text-yellow-500 flex items-center gap-2">
+          <h1 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500 flex items-center gap-2">
             <Cookie size={40} /> Cookie Clicker
           </h1>
-          <button onClick={onLogout} className="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded text-sm transition">
-            Logout
-          </button>
+          <div className="flex items-center gap-4">
+            <div className="hidden md:flex flex-col items-end text-sm">
+               <span className="text-gray-400">Welcome back</span>
+               <span className="font-bold text-yellow-500">Cookie Tycoon</span>
+            </div>
+            <button onClick={onLogout} className="bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700 px-4 py-2 rounded-xl text-sm transition backdrop-blur-sm">
+              Logout
+            </button>
+          </div>
         </div>
 
         {error && (
-          <div className="bg-red-500/20 border border-red-500 text-red-500 p-3 rounded mb-6 text-center">
+          <div className="bg-red-500/20 border border-red-500 text-red-500 p-3 rounded-xl mb-6 text-center backdrop-blur-md">
             {error}
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="flex flex-col items-center justify-center bg-gray-800 p-12 rounded-3xl shadow-inner relative">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Left Column: The Clicker Area */}
+          <div className="lg:col-span-7 flex flex-col items-center justify-center bg-white/5 border border-white/10 p-8 md:p-16 rounded-[3rem] shadow-2xl backdrop-blur-sm relative overflow-hidden">
+             {/* Animated background pattern for this section */}
+             <div className="absolute inset-0 opacity-5 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
+
             <div className="relative group cursor-pointer" onClick={handleCookieClick}>
-              <div className="absolute -inset-1 bg-yellow-500 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-              <div className="relative bg-yellow-600 p-16 rounded-full shadow-2xl transform active:scale-95 transition duration-75">
-                <Cookie size={120} className="text-yellow-200" />
+              <div className="absolute -inset-4 bg-yellow-500/30 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition duration-700"></div>
+              <div className="relative bg-gradient-to-br from-yellow-400 to-orange-600 p-1 rounded-full shadow-[0_0_50px_rgba(234,179,8,0.3)] transform active:scale-95 transition duration-75">
+                <div className="bg-slate-900 rounded-full p-12 md:p-20">
+                  <Cookie size={120} className="text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" />
+                </div>
               </div>
             </div>
             
-            <div className="mt-8 text-center">
-              <p className="text-5xl font-black text-yellow-400 mb-2">
+            <div className="mt-12 text-center">
+              <p className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-400 mb-4 tracking-tight">
                 {Math.floor(displayCookies).toLocaleString()}
               </p>
-              <div className="flex flex-col gap-1">
-                <p className="text-gray-400 text-lg flex items-center justify-center gap-2">
-                  <Zap size={20} className="text-yellow-500" />
-                  {stats.click_power} per click
-                </p>
-                <p className="text-green-400 text-md font-medium flex items-center justify-center gap-2">
+              <div className="flex flex-col gap-2 items-center">
+                <div className="flex items-center gap-2 px-4 py-1.5 bg-white/5 rounded-full border border-white/10 text-yellow-400 font-medium">
+                  <Zap size={18} />
+                  <span>{stats.click_power.toLocaleString()} / click</span>
+                </div>
+                <div className="flex items-center gap-2 px-4 py-1.5 bg-green-500/10 rounded-full border border-green-500/20 text-green-400 font-medium">
                   <TrendingUp size={18} />
-                  {stats.cps.toFixed(1)} /sec
-                </p>
+                  <span>{stats.cps.toFixed(1)} /sec</span>
+                </div>
               </div>
             </div>
 
             {particles.map((p) => (
               <span
                 key={p.id}
-                className="absolute pointer-events-none text-yellow-400 font-bold text-2xl animate-float-up"
+                className="absolute pointer-events-none text-yellow-400 font-bold text-3xl animate-float-up z-50"
                 style={{ left: p.x, top: p.y }}
               >
                 +{p.value}
@@ -152,11 +170,19 @@ const Game: React.FC<GameProps> = ({ onLogout }) => {
             ))}
           </div>
 
-          <div className="bg-gray-800 p-6 rounded-3xl shadow-lg">
-            <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-              <ShoppingCart size={24} /> Upgrades
-            </h2>
-            <div className="space-y-4">
+          {/* Right Column: Upgrades Area */}
+          <div className="lg:col-span-5 flex flex-col bg-white/5 border border-white/10 rounded-[3rem] shadow-2xl backdrop-blur-sm overflow-hidden">
+            <div className="p-6 border-b border-white/10 flex items-center justify-between bg-white/5">
+              <h2 className="text-2xl font-bold flex items-center gap-2">
+                <ShoppingCart size={24} className="text-yellow-500" />
+                Shop
+              </h2>
+              <span className="text-xs text-gray-400 uppercase tracking-widest font-semibold">
+                {upgrades.length} Available
+              </span>
+            </div>
+            
+            <div className="flex-1 overflow-y-auto p-6 space-y-4 max-h-[600px] custom-scrollbar">
               {upgrades.map((upgrade) => {
                 const canAfford = stats.cookies >= upgrade.base_cost;
                 return (
@@ -164,15 +190,29 @@ const Game: React.FC<GameProps> = ({ onLogout }) => {
                     key={upgrade.id}
                     onClick={() => handleUpgrade(upgrade.id)}
                     disabled={!canAfford}
-                    className={`w-full text-left p-4 rounded-xl border-2 transition duration-200 ${
-                      canAfford ? 'border-yellow-600 bg-gray-700 hover:bg-gray-600' : 'border-gray-700 bg-gray-800 opacity-50 cursor-not-allowed'
+                    className={`w-full text-left p-5 rounded-2xl border-2 transition-all duration-300 relative overflow-hidden group ${
+                      canAfford 
+                        ? 'border-white/10 bg-white/5 hover:bg-white/10 hover:border-yellow-500/50 shadow-lg' 
+                        : 'border-transparent bg-white/5 opacity-50 cursor-not-allowed'
                     }`}
                   >
-                    <div className="flex justify-between items-center">
-                      <span className="font-bold text-lg">{upgrade.name}</span>
-                      <span className="text-yellow-500 font-mono">🍪 {upgrade.base_cost.toLocaleString()}</span>
+                    <div className="flex justify-between items-start mb-1">
+                      <span className="font-bold text-lg text-gray-100 group-hover:text-yellow-400 transition-colors">
+                        {upgrade.name}
+                      </span>
+                      <div className="flex items-center gap-1 text-yellow-500 font-mono font-bold">
+                        <div className="w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center text-[10px] text-black">🍪</div>
+                        {upgrade.base_cost.toLocaleString()}
+                      </div>
                     </div>
-                    <p className="text-gray-400 text-sm mt-1">{upgrade.description || 'Increases click power'}</p>
+                    <p className="text-gray-400 text-sm leading-relaxed">
+                      {upgrade.description || 'Increases click power'}
+                    </p>
+                    
+                    {/* Progress bar-like effect for affordability (visual only) */}
+                    {canAfford && (
+                      <div className="absolute bottom-0 left-0 h-1 bg-yellow-500/30 transition-all duration-500 group-hover:bg-yellow-500/50" style={{ width: '100%' }} />
+                    )}
                   </button>
                 );
               })}
@@ -180,13 +220,27 @@ const Game: React.FC<GameProps> = ({ onLogout }) => {
           </div>
         </div>
       </div>
+
       <style>{`
         @keyframes float-up {
-          0% { transform: translateY(0); opacity: 1; }
-          100% { transform: translateY(-100px); opacity: 0; }
+          0% { transform: translateY(0) scale(1); opacity: 1; }
+          100% { transform: translateY(-150px) scale(1.5); opacity: 0; }
         }
         .animate-float-up {
-          animation: float-up 1s ease-out forwards;
+          animation: float-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.1);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(255, 255, 255, 0.2);
         }
       `}</style>
     </div>
