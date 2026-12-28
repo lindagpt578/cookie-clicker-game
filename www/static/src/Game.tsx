@@ -14,6 +14,18 @@ interface FloatingText {
   value: number;
 }
 
+const UPGRADE_ICON_POSITIONS: Record<string, string> = {
+  cursor: '0% 0%',
+  grandma: '33.33% 0%',
+  farm: '66.66% 0%',
+  factory: '0% 33.33%',
+  mine: '33.33% 33.33%',
+  bank: '66.66% 33.33%',
+  temple: '0% 66.66%',
+  wizard: '33.33% 66.66%',
+  galaxy: '66.66% 66.66%',
+};
+
 const Game: React.FC<GameProps> = ({ onLogout }) => {
   const [stats, setStats] = useState<UserStats | null>(null);
   const [displayCookies, setDisplayCookies] = useState<number>(0);
@@ -99,12 +111,12 @@ const Game: React.FC<GameProps> = ({ onLogout }) => {
   if (!stats) return null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-4 md:p-8 relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950">
-      {/* Background Decorative Elements */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none opacity-30">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-yellow-500/20 blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-blue-500/20 blur-[120px]" />
-      </div>
+    <div 
+      className="min-h-screen text-white p-4 md:p-8 relative overflow-hidden bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: 'url(/assets/background.png)' }}
+    >
+      {/* Overlay to ensure text readability */}
+      <div className="absolute inset-0 bg-black/40 pointer-events-none" />
 
       <div className="max-w-6xl mx-auto relative z-10">
         <div className="flex justify-between items-center mb-8">
@@ -131,15 +143,18 @@ const Game: React.FC<GameProps> = ({ onLogout }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Column: The Clicker Area */}
           <div className="lg:col-span-7 flex flex-col items-center justify-center bg-white/5 border border-white/10 p-8 md:p-16 rounded-[3rem] shadow-2xl backdrop-blur-sm relative overflow-hidden">
-             {/* Animated background pattern for this section */}
-             <div className="absolute inset-0 opacity-5 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
+            <div className="absolute inset-0 opacity-5 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
 
             <div className="relative group cursor-pointer" onClick={handleCookieClick}>
               <div className="absolute -inset-4 bg-yellow-500/30 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition duration-700"></div>
               <div className="relative bg-gradient-to-br from-yellow-400 to-orange-600 p-1 rounded-full shadow-[0_0_50px_rgba(234,179,8,0.3)] transform active:scale-95 transition duration-75">
-                <div className="bg-slate-900 rounded-full p-12 md:p-20">
-                  <Cookie size={120} className="text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" />
-                </div>
+                                <div className="bg-slate-900/80 rounded-full p-8 md:p-16 overflow-hidden">
+                  <img 
+                    src="/assets/cookie.png" 
+                    alt="Cookie" 
+                    className="w-[140px] h-[140px] md:w-[240px] md:h-[240px] object-contain drop-shadow-[0_0_30px_rgba(250,204,21,0.5)] mix-blend-multiply"
+                  />
+                </div >
               </div>
             </div>
             
@@ -185,6 +200,8 @@ const Game: React.FC<GameProps> = ({ onLogout }) => {
             <div className="flex-1 overflow-y-auto p-6 space-y-4 max-h-[600px] custom-scrollbar">
               {upgrades.map((upgrade) => {
                 const canAfford = stats.cookies >= upgrade.base_cost;
+                const iconPosition = UPGRADE_ICON_POSITIONS[upgrade.id] || '0% 0%';
+                
                 return (
                   <button
                     key={upgrade.id}
@@ -196,16 +213,26 @@ const Game: React.FC<GameProps> = ({ onLogout }) => {
                         : 'border-transparent bg-white/5 opacity-50 cursor-not-allowed'
                     }`}
                   >
-                    <div className="flex justify-between items-start mb-1">
-                      <span className="font-bold text-lg text-gray-100 group-hover:text-yellow-400 transition-colors">
-                        {upgrade.name}
-                      </span>
+                    <div className="flex items-center gap-4 mb-2">
+                      <div 
+                        className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex-shrink-0 overflow-hidden mix-blend-multiply"
+                        style={{ 
+                          backgroundImage: 'url(/assets/upgrades_sprite.png)',
+                          backgroundSize: '300% 300%',
+                          backgroundPosition: iconPosition
+                        }}
+                      />
+                      <div className="flex-1">
+                        <span className="font-bold text-lg text-gray-100 group-hover:text-yellow-400 transition-colors">
+                          {upgrade.name}
+                        </span>
+                      </div>
                       <div className="flex items-center gap-1 text-yellow-500 font-mono font-bold">
                         <div className="w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center text-[10px] text-black">🍪</div>
                         {upgrade.base_cost.toLocaleString()}
                       </div>
                     </div>
-                    <p className="text-gray-400 text-sm leading-relaxed">
+                    <p className="text-gray-400 text-sm leading-relaxed pl-16">
                       {upgrade.description || 'Increases click power'}
                     </p>
                     
